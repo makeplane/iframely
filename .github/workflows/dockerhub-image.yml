@@ -11,6 +11,9 @@ on:
 jobs:
     build-main:
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
         steps:
             - name: Set up QEMU
               uses: docker/setup-qemu-action@v3
@@ -34,6 +37,7 @@ jobs:
                 fi
 
             - name: Build and Push Docker Image
+              id: build
               uses: docker/build-push-action@v5.1.0
               with:
                 platforms: linux/amd64,linux/arm64
@@ -41,3 +45,19 @@ jobs:
                 tags: makeplane/iframely:${{ env.TAG_NAME }}
               env:
                 DOCKER_BUILDKIT: 1
+
+            # Published, non-prerelease releases only: each signature is a permanent public Rekor entry.
+            - name: Sign image and attach provenance
+              if: ${{ github.event_name == 'release' && !github.event.release.prerelease }}
+              uses: makeplane/actions/sign-attest@v1.7.0
+              with:
+                  image: makeplane/iframely
+                  digest: ${{ steps.build.outputs.digest }}
+                  external-parameters: '{"release": "${{ github.event.release.tag_name }}"}'
+
+            - name: Generate and attach SBOMs
+              if: ${{ github.event_name == 'release' && !github.event.release.prerelease }}
+              uses: makeplane/actions/sbom-attest@v1.7.0
+              with:
+                  image: makeplane/iframely
+                  digest: ${{ steps.build.outputs.digest }}
