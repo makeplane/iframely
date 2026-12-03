@@ -54,3 +54,10 @@ jobs:
                   image: makeplane/iframely
                   digest: ${{ steps.build.outputs.digest }}
                   external-parameters: '{"release": "${{ github.event.release.tag_name }}"}'
+
+            - name: Generate and attach SBOMs
+              if: ${{ github.event_name == 'release' && !github.event.release.prerelease }}
+              uses: makeplane/actions/sbom-attest@v1.7.0
+              with:
+                  image: makeplane/iframely
+                  digest: ${{ steps.build.outputs.digest }}
