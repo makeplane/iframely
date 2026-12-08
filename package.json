@@ -21,7 +21,7 @@
     "license": "MIT",
     "dependencies": {
         "@adobe/fetch": "^4.1.11",
-        "@aws-sdk/client-secrets-manager": "^3.700.0",
+        "@aws-sdk/client-secrets-manager": "^3.1185.0",
         "async": "^3.2.4",
         "cheerio": "^1.1.2",
         "cookie": "^1.0.2",
@@ -39,7 +39,7 @@
         "jsontoxml": "^1.0.1",
         "marked": "^18.0.4",
         "memcached": "2.2.2",
-        "moment": "^2.30.1",
+        "moment": "^2.31.0",
         "node-cache": "^1.1.0",
         "node-yaml-config": "^1.0.0",
         "parse-iso-duration": "^1.1.0",

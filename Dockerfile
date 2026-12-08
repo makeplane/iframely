@@ -12,7 +12,7 @@ RUN addgroup --system iframelygroup && adduser --system iframely -G iframelygrou
 # toolchain at that same patch level. Bump the date to force this layer to
 # rebuild: the build cache keys it on the command, so an unchanged date can
 # silently re-ship old packages from cache.
-ARG APK_SECURITY_PATCH=2026-11-16
+ARG APK_SECURITY_PATCH=2026-12-08
 RUN echo "APK_SECURITY_PATCH=${APK_SECURITY_PATCH}" \
     && apk upgrade --no-cache --available \
     && apk add --no-cache g++ make python3
@@ -26,7 +26,11 @@ RUN corepack enable
 ## Utilize docker layer cache
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml /iframely/
 COPY patches/ /iframely/patches/
-RUN pnpm install --frozen-lockfile --prod
+# Corepack downloads pnpm into /root/.cache/node/corepack for this install. The
+# app runs with plain node (docker/entrypoint.sh), so drop that copy of pnpm in
+# the same layer: its bundled deps (tar) carry CVEs and would otherwise ship.
+RUN pnpm install --frozen-lockfile --prod \
+    && rm -rf /root/.cache/node/corepack
 
 # The base image's global npm is unused at runtime and its bundled deps carry CVEs.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
