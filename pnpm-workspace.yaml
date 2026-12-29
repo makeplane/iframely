@@ -18,5 +18,15 @@ overrides:
   js-yaml@<=4.1.1: ">=5.2.2"
   proxy-addr@<2.0.8: "^2.0.8"
   undici@>=7.0.0 <7.30.1: "^7.30.1"
+  # CVE-2026-145164/-145165: no 2.x or 3.x fix. domutils 4 drops isTag, so cheerio-select and css-select are patched.
+  domutils@>=2.0.0 <4.1.0: "^4.1.0"
+  # CVE-2026-93750: @adobe/fetch pins 4.1.1.
+  http-cache-semantics@<4.3.0: "^4.3.0"
+  # CVE-2026-133245: no 7.x fix. The adapter and stream move with parse5.
+  parse5@>=7.0.0 <8.1.1: "^8.1.1"
+  parse5-htmlparser2-tree-adapter@>=7.0.0 <8.0.2: "^8.0.2"
+  parse5-parser-stream@>=7.0.0 <8.1.1: "^8.1.1"
 patchedDependencies:
+  cheerio-select@2.1.0: patches/cheerio-select@2.1.0.patch
+  css-select@5.2.2: patches/css-select@5.2.2.patch
   readabilitySAX@1.6.1: patches/readabilitySAX@1.6.1.patch
